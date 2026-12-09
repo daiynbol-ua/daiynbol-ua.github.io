@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="api-base" content="">
+<title>Подарунок від блогера — Готовий</title>
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<link rel="icon" href="/favicon-120.png" type="image/png" sizes="120x120">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css?v=20261103">
+<link rel="stylesheet" href="/assets/cabinet.css?v=20261111">
+<style>
+  /* Ссылка блогера daiynbol.kz/b/<код> (Caddy: rewrite /b/* /b.html). Простая
+     версия 11.11.2026; флоу и дизайн страницы подписчика — отдельная задача.
+     Язык один — украинский. */
+  .gift-page { max-width: 520px; margin: 40px auto 0; text-align: center; }
+  .gift-page .ava { width: 76px; height: 76px; font-size: 30px; margin: 0 auto 14px; }
+  .gift-page h1 { font-size: 30px; line-height: 1.2; letter-spacing: -.02em; margin: 0; }
+  .codebox { margin: 22px auto 0; border: 2px dashed var(--brand-300); border-radius: 18px; padding: 14px; font-size: 34px; font-weight: 800; letter-spacing: .08em; background: #fff; }
+  .gift-page .stores { justify-content: center; margin-top: 22px; }
+  .gift-page .steps { text-align: left; margin-top: 26px; display: grid; gap: 10px; }
+  .gift-page .steps div { background: var(--surface); border-radius: 14px; padding: 12px 14px; font-size: 15px; }
+  .gift-page .steps b { color: var(--brand-600); margin-right: 6px; }
+</style>
+</head>
+<body class="cab-body">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
+  <symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></symbol>
+  <symbol id="i-gplay" viewBox="0 0 24 24"><path fill="#4285F4" d="M3.6 1.8 13.4 11.9 3.6 22.1c-.3-.2-.5-.6-.5-1.1V3c0-.5.2-.9.5-1.2Z"/><path fill="#34A853" d="M3.6 1.8 13.4 11.9l3.2-3.2L5 1.9c-.5-.3-1-.3-1.4-.1Z"/><path fill="#EA4335" d="M3.6 22.1 13.4 11.9l3.2 3.3L5 22c-.5.3-1 .3-1.4.1Z"/><path fill="#FBBC04" d="m16.6 8.7-3.2 3.2 3.2 3.3 3.8-2.2c.8-.5.8-1.6 0-2.1Z"/></symbol>
+</defs></svg>
+<header class="header">
+  <div class="wrap">
+    <a class="logo" href="/"><img class="logo-mark" src="/assets/img/logo.webp" alt="">Готовий</a>
+  </div>
+</header>
+<main class="wrap cab-main"><div class="gift-page" id="page"><p class="loading">…</p></div></main>
+<script>
+(function () {
+  'use strict';
+  var API = document.querySelector('meta[name="api-base"]').content; // UA-сервер ещё не поднят: пусто → тот же адрес
+  var t = { gift: function (c, d) { return 'Промокод ' + c + ': +' + d + ' ' + days(d) + ' Готовий безкоштовно'; },
+          lead: 'Підготовка до НМТ крок за кроком. Завантажте застосунок і введіть промокод:',
+          copy: 'Скопіювати код', copied: 'Скопійовано',
+          steps: ['Завантажте Готовий', 'Відкрийте «Профіль» → «Промокоди»', 'Введіть код — дні додадуться одразу, а якщо триває пробний тиждень — після нього'],
+          store1: ['Завантажте в', 'App Store'], store2: ['Доступно в', 'Google Play'],
+          missing: 'Промокод не знайдено', home: 'На головну', title: 'Подарунок від блогера',
+          paused: 'Акція зараз не діє', pausedSub: function (c) { return 'Промокод ' + c + ' тимчасово не дає безкоштовних днів.'; } };
+  function days(n) { var a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'день' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'дні' : 'днів'; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  var match = location.pathname.match(/^\/b\/([^/?#]+)/) || location.search.match(/[?&]c=([^&]+)/);
+  var code = match ? decodeURIComponent(match[1]) : '';
+  var info = null, failed = false;
+  var page = document.getElementById('page');
+
+  function render() {
+    if (failed || !code) {
+      page.innerHTML = '<h1>' + t.missing + '</h1><p class="sub"><a class="link-btn" href="/">' + t.home + '</a></p>';
+      return;
+    }
+    if (!info) return;
+    // Программа выключена: подарка нет, приложение код не примет (Б4-А, 14.11.2026).
+    if (info.program_enabled === false) {
+      page.innerHTML = '<h1>' + t.paused + '</h1><p class="sub">' + esc(t.pausedSub(info.code)) + '</p>' +
+        '<p class="sub"><a class="link-btn" href="/">' + t.home + '</a></p>';
+      return;
+    }
+    page.innerHTML = '<div class="ava">' + esc(info.code.slice(0, 1)) + '</div>' +
+      '<h1>' + esc(t.gift(info.code, info.bonus_days)) + '</h1><p class="sub">' + t.lead + '</p>' +
+      '<div class="codebox">' + esc(info.code) + '</div>' +
+      '<button class="btn btn-ghost btn-sm mt" type="button" id="cp"><svg class="i"><use href="#i-copy"/></svg>' + t.copy + '</button>' +
+      '<div class="stores">' +
+      '<a class="store" href="#" data-store="ios" target="_blank" rel="noopener"><svg class="store-ic" aria-hidden="true"><use href="#i-apple"/></svg><span class="store-t"><small>' + t.store1[0] + '</small><b>' + t.store1[1] + '</b></span></a>' +
+      '<a class="store" href="#" data-store="android" target="_blank" rel="noopener"><svg class="store-ic" aria-hidden="true"><use href="#i-gplay"/></svg><span class="store-t"><small>' + t.store2[0] + '</small><b>' + t.store2[1] + '</b></span></a></div>' +
+      '<div class="steps">' + t.steps.map(function (s, i) { return '<div><b>' + (i + 1) + '.</b>' + s + '</div>'; }).join('') + '</div>';
+    document.getElementById('cp').onclick = function () {
+      var btn = this;
+      (navigator.clipboard ? navigator.clipboard.writeText(info.code) : Promise.reject()).then(function () {
+        btn.lastChild.textContent = t.copied;
+      }, function () { window.prompt('', info.code); });
+    };
+  }
+
+
+  if (!code) { render(); return; }
+  // ?mock=1 — проверка вёрстки без сервера, как в кабинете (/b.html?c=ASEL&mock=1).
+  var MOCK = /[?&]mock=1/.test(location.search);
+  (MOCK ? Promise.resolve({ code: code.toUpperCase(), bonus_days: 7, program_enabled: true }) :
+    fetch(API + '/public/bloggers/' + encodeURIComponent(code)).then(function (res) {
+      if (!res.ok) throw res;
+      return res.json();
+    })
+  ).then(function (data) {
+    info = data;
+    render();
+    if (MOCK) return;
+    // Переход засчитываем один раз за сессию браузера — обновление страницы не накручивает счётчик.
+    var key = 'b-visit-' + data.code;
+    try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) {}
+    fetch(API + '/public/bloggers/' + encodeURIComponent(data.code) + '/visit', { method: 'POST' }).catch(function () {});
+  }).catch(function () { failed = true; render(); });
+})();
+</script>
+<script src="/assets/stats.js?v=20261203" defer></script>
+</body>
+</html>
